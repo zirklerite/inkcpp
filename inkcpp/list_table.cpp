@@ -856,7 +856,7 @@ list_flag list_table::get_list_id(const char* list_name) const
 	const char* period = str_find(list_name, '.');
 	size_t      len    = period ? static_cast<size_t>(period - list_name) : c_str_len(list_name);
 	for (int_t i = 0; i < static_cast<int_t>(_list_names.size()); ++i) {
-		if (str_equal_len(list_name, _list_names[i], len)) {
+		if (str_equal_len(list_name, _list_names[i], len) && _list_names[i][len] == 0) {
 			return list_flag{i, -1};
 		}
 	}

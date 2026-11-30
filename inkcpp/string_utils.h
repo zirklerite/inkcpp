@@ -156,7 +156,7 @@ inline constexpr bool str_equal(const char* lh, const char* rh)
 
 inline constexpr bool str_equal_len(const char* lh, const char* rh, size_t len)
 {
-	for (size_t i = 0; i < len; ++i) {
+	for (size_t i = 0; i < len; ++i, ++lh, ++rh) {
 		if (! (*rh && *lh && *lh == *rh)) {
 			return false;
 		}
