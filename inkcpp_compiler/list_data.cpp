@@ -36,6 +36,25 @@ void list_data::new_flag(const std::string& flag_name, int value)
 	);
 }
 
+std::optional<list_flag> list_data::find_flag(std::string_view full_name) const
+{
+	size_t period = full_name.find('.');
+	if (period == std::string_view::npos) {
+		return std::nullopt;
+	}
+	auto list = _lists.find(full_name.substr(0, period));
+	if (list == _lists.end()) {
+		return std::nullopt;
+	}
+	std::string_view flag_name = full_name.substr(period + 1);
+	for (const auto& named_flag : _flags) {
+		if (named_flag.flag.list_id == list->second && named_flag.name == flag_name) {
+			return named_flag.flag;
+		}
+	}
+	return std::nullopt;
+}
+
 void list_data::sort()
 {
 	size_t begin = 0;

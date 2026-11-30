@@ -372,7 +372,13 @@ void json_compiler::compile_complex_command(const nlohmann::json& command)
 
 	// Push variable
 	else if (get(command, "VAR?", val)) {
-		_emitter->write_variable(Command::PUSH_VARIABLE_VALUE, CommandFlag::NO_FLAGS, val);
+		// A list item named in full (`List.Item`) is read as a variable by ink, but only the short
+		// names of list items are variables at runtime: write it as the list literal `(List.Item)`.
+		if (std::optional<list_flag> flag = _list_meta.find_flag(val)) {
+			_emitter->write_list(Command::LIST, CommandFlag::NO_FLAGS, {*flag});
+		} else {
+			_emitter->write_variable(Command::PUSH_VARIABLE_VALUE, CommandFlag::NO_FLAGS, val);
+		}
 	}
 
 	// Choice
