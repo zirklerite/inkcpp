@@ -144,3 +144,29 @@ SCENARIO("run a story with lists", "[lists][runtime]")
 		}
 	}
 }
+
+SCENARIO("lists whose names start alike", "[lists][runtime]")
+{
+	GIVEN("a story with the lists Inventory and Items, both with an item Map")
+	{
+		std::unique_ptr<story> ink{story::from_file(INK_TEST_RESOURCE_DIR "ListNamesAlike.bin")};
+		globals                globals = ink->new_globals();
+		runner                 thread  = ink->new_runner(globals);
+
+		WHEN("a list item is made from the list name and a value")
+		{
+			std::string out = thread->getall();
+			THEN("it is taken from that list") { REQUIRE(out == "Coin\n"); }
+		}
+
+		WHEN("a list is asked for an item by its full name")
+		{
+			list bag = *globals->get<list>("bag");
+			THEN("the item of that list is found")
+			{
+				REQUIRE(bag->contains("Items.Map"));
+				REQUIRE_FALSE(bag->contains("Inventory.Map"));
+			}
+		}
+	}
+}
