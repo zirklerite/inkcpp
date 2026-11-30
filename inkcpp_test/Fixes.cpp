@@ -767,3 +767,24 @@ SCENARIO(
 		}
 	}
 }
+
+SCENARIO("a knot with stitches whose count the story never reads", "[regression][runtime]")
+{
+	GIVEN("a story that diverts to such a knot")
+	{
+		std::unique_ptr<story> ink{story::from_file(INK_TEST_RESOURCE_DIR "KnotWithStitches.bin")};
+		runner                 thread = ink->new_runner();
+
+		WHEN("the first line of the knot is read")
+		{
+			std::string line = thread->getline();
+			THEN("the runner is in that knot, with its tag")
+			{
+				REQUIRE(line == "Welcome.\n");
+				REQUIRE(thread->get_current_knot() == ink::hash_string("shop"));
+				REQUIRE(thread->num_knot_tags() == 1);
+				REQUIRE(std::string(thread->get_knot_tag(0)) == "shop_tag");
+			}
+		}
+	}
+}

@@ -144,7 +144,11 @@ void json_compiler::handle_container_metadata(const json& meta, container_meta& 
 				data.deferred.emplace_back(meta_iter.value(), meta_iter.key());
 			}
 		}
-	} else if (is_knot) {
+	}
+	// What is_knot names (a knot, a stitch, a function, a label) gets an index, a visit count and the
+	// knot flag even without `#f`, which inklecate writes only when the story reads the count:
+	// before, only one without any metadata did, and a knot with stitches has metadata.
+	if (is_knot && data.indexToReturn == ~0U) {
 		container_t myIndex       = _next_container_index++;
 		data.indexToReturn        = myIndex;
 		data.cmd_flags            = CommandFlag::CONTAINER_MARKER_IS_KNOT;
