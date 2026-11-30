@@ -144,3 +144,34 @@ SCENARIO("run a story with lists", "[lists][runtime]")
 		}
 	}
 }
+
+SCENARIO("list items named in full", "[lists][runtime]")
+{
+	GIVEN("a story that names list items as `List.Item`, without parentheses")
+	{
+		std::unique_ptr<story> ink{story::from_file(INK_TEST_RESOURCE_DIR "ListFullNames.bin")};
+		globals                globals = ink->new_globals();
+		runner                 thread  = ink->new_runner(globals);
+
+		WHEN("run")
+		{
+			std::string out = thread->getall();
+			THEN("each name is the item of that list") { REQUIRE(out == "Map\nMap, Coin\nyes\nno\n"); }
+		}
+
+		WHEN("a global variable is declared with an item named in full")
+		{
+			list start = *globals->get<list>("start");
+			THEN("it holds that item only")
+			{
+				int count = 0;
+				for (auto flag : *start) {
+					REQUIRE(strcmp(flag.list_name, "Items") == 0);
+					REQUIRE(strcmp(flag.flag_name, "Map") == 0);
+					++count;
+				}
+				REQUIRE(count == 1);
+			}
+		}
+	}
+}

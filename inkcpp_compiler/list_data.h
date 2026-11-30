@@ -11,6 +11,7 @@
 #include <vector>
 #include <string>
 #include <map>
+#include <optional>
 #include <string_view>
 
 namespace ink::compiler::internal
@@ -37,6 +38,9 @@ public:
 	}
 
 	bool empty() const { return _lists.empty(); }
+
+	// the flag named in full, `list_name.flag_name`, with its value, if the list has it
+	std::optional<list_flag> find_flag(std::string_view full_name) const;
 
 	struct named_list_flag {
 		named_list_flag(std::string name, list_flag flag)
